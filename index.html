@@ -1,1 +1,177 @@
 
+Cay thong giang sinh
+ · HTML
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Christmas</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    background: linear-gradient(#06142c, #1d3b63);
+    display: flex; align-items: center; justify-content: center;
+    font: bold min(3.6vw, 2.7vh) Georgia, serif;
+  }
+  canvas { position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+  #cay { text-align: center; line-height: 1.2; white-space: nowrap; cursor: pointer; }
+  span {
+    display: inline-block; width: 1em; opacity: 0;
+    animation: hien 0.5s forwards;
+  }
+  .sao {
+    width: auto; font-size: 2.8em; line-height: 1; color: #ffd83d;
+    text-shadow: 0 0 20px #ffd83d;
+    animation: hien 0.8s forwards, lapLanh 1.5s 0.8s infinite alternate;
+  }
+  .loi {
+    width: min(90vw, 22em); margin: 1em auto 0;
+    white-space: normal; font-family: 'Times New Roman', 'Noto Serif', serif;
+    font-size: 1.15em; font-weight: normal; line-height: 1.5; color: #fff3d0;
+  }
+  .loi span { width: auto; white-space: pre; animation-name: hienDan; }
+  @keyframes hienDan { to { opacity: 1; } }
+  @keyframes hien {
+    from { opacity: 0; transform: translateY(-1.5em); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes lapLanh {
+    from { text-shadow: 0 0 8px #ffd83d; }
+    to   { text-shadow: 0 0 35px #fff3a0, 0 0 60px #ffd83d; }
+  }
+</style>
+</head>
+<body>
+<div id="cay"></div>
+<canvas id="tuyet"></canvas>
+ 
+<script>
+  // ===== CÂY THÔNG =====
+  const CHU = 'MERRY CHRISTMAS';
+  const LOI_NHAN = 'Chúc bạn một mùa Giáng Sinh an lành, ấm áp và tràn đầy niềm vui bên những người thân yêu!';
+  const NHIP = 0.07;     // giây giữa hai chữ liên tiếp
+  const cay = document.getElementById('cay');
+ 
+  let batDauMua = 0;   // thời điểm mưa chữ bắt đầu
+ 
+  function taoCay() {
+    cay.innerHTML = '';
+    let tre = 0.8;
+ 
+    function themHang(chuoi, mau) {
+      const hang = document.createElement('div');
+      for (const kyTu of chuoi) {
+        const s = document.createElement('span');
+        s.textContent = kyTu === ' ' ? '\u00A0' : kyTu;
+        s.style.color = mau();
+        s.style.animationDelay = tre + 's';
+        tre += NHIP;
+        hang.appendChild(s);
+      }
+      cay.appendChild(hang);
+    }
+ 
+    cay.innerHTML = '<div><span class="sao">★</span></div>';
+ 
+    // thỉnh thoảng chen màu đỏ, vàng làm đèn trang trí
+    const mauLa = () => Math.random() < 0.18
+      ? (Math.random() < 0.5 ? '#ff5a5a' : '#ffd83d')
+      : '#3ddc75';
+ 
+    // dòng sau nhiều hơn dòng trước một chữ: M, ME, MER, MERR...
+    for (let i = 1; i <= CHU.length; i++) {
+      if (CHU[i - 1] === ' ') continue;   // bỏ qua dòng kết thúc bằng dấu cách
+      themHang(CHU.slice(0, i), mauLa);
+    }
+    for (let i = 0; i < 3; i++) themHang('███', () => '#8b5a2b');
+ 
+    // lời nhắn: hiện dần từng chữ sau khi cây đã xong
+    const loi = document.createElement('div');
+    loi.className = 'loi';
+    tre += 0.8;
+    for (const tu of LOI_NHAN.normalize('NFC').split(' ')) {
+      const nhom = document.createElement('b');   // giữ mỗi từ không bị ngắt dòng
+      nhom.style.whiteSpace = 'nowrap';
+      for (const kyTu of tu) {
+        const s = document.createElement('span');
+        s.textContent = kyTu;
+        s.style.animationDelay = tre + 's';
+        tre += 0.06;
+        nhom.appendChild(s);
+      }
+      loi.append(nhom, ' ');
+    }
+    cay.appendChild(loi);
+    batDauMua = performance.now() + (tre + 1) * 1000;
+  }
+  taoCay();
+  cay.onclick = taoCay;   // bấm vào cây để xem lại
+ 
+  // ===== TUYẾT RƠI =====
+  const canvas = document.getElementById('tuyet');
+  const ctx = canvas.getContext('2d');
+ 
+  function doiKichThuoc() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', doiKichThuoc);
+  doiKichThuoc();
+ 
+  const bong = Array.from({ length: 150 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 2.5 + 0.8
+  }));
+ 
+  // ===== MƯA CHỮ =====
+  const CO_CHU = 16;
+  const mua = Array.from({ length: 24 }, (_, i) => ({
+    cot: (i + Math.random() * 0.5) / 24,           // vị trí ngang (0 đến 1)
+    y: Math.random() * window.innerHeight * 1.5 - window.innerHeight * 0.5,
+    v: Math.random() * 1.5 + 1.2                   // tốc độ rơi
+  }));
+ 
+  function veMuaChu() {
+    // chưa đến lượt: giữ các dòng chữ ở phía trên màn hình
+    if (performance.now() < batDauMua) {
+      for (const m of mua) m.y = -250 - Math.random() * canvas.height;
+      return;
+    }
+    ctx.font = `bold ${CO_CHU}px Georgia, serif`;
+    ctx.textAlign = 'center';
+    const chu = 'MERRY CHRISTMAS';
+    for (const m of mua) {
+      m.y += m.v;
+      // chữ đọc từ trên xuống, chữ phía dưới sáng hơn
+      for (let i = 0; i < chu.length; i++) {
+        ctx.fillStyle = `rgba(150, 220, 255, ${0.08 + 0.5 * i / chu.length})`;
+        ctx.fillText(chu[i], m.cot * canvas.width, m.y + i * CO_CHU);
+      }
+      if (m.y > canvas.height) m.y = -chu.length * CO_CHU;
+    }
+  }
+ 
+  function ve() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    veMuaChu();
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    for (const b of bong) {
+      b.y += b.r * 0.4;
+      b.x += Math.sin(b.y / 40) * 0.5;
+      if (b.y > canvas.height) {
+        b.y = -b.r;
+        b.x = Math.random() * canvas.width;
+      }
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(ve);
+  }
+  ve();
+</script>
+</body>
+</html>
+ 
