@@ -1,7 +1,4 @@
-
-Cay thong giang sinh
- · HTML
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
@@ -45,20 +42,20 @@ Cay thong giang sinh
 <body>
 <div id="cay"></div>
 <canvas id="tuyet"></canvas>
- 
+
 <script>
   // ===== CÂY THÔNG =====
   const CHU = 'MERRY CHRISTMAS';
   const LOI_NHAN = 'Chúc bạn một mùa Giáng Sinh an lành, ấm áp và tràn đầy niềm vui bên những người thân yêu!';
   const NHIP = 0.07;     // giây giữa hai chữ liên tiếp
   const cay = document.getElementById('cay');
- 
+
   let batDauMua = 0;   // thời điểm mưa chữ bắt đầu
- 
+
   function taoCay() {
     cay.innerHTML = '';
     let tre = 0.8;
- 
+
     function themHang(chuoi, mau) {
       const hang = document.createElement('div');
       for (const kyTu of chuoi) {
@@ -71,21 +68,21 @@ Cay thong giang sinh
       }
       cay.appendChild(hang);
     }
- 
+
     cay.innerHTML = '<div><span class="sao">★</span></div>';
- 
+
     // thỉnh thoảng chen màu đỏ, vàng làm đèn trang trí
     const mauLa = () => Math.random() < 0.18
       ? (Math.random() < 0.5 ? '#ff5a5a' : '#ffd83d')
       : '#3ddc75';
- 
+
     // dòng sau nhiều hơn dòng trước một chữ: M, ME, MER, MERR...
     for (let i = 1; i <= CHU.length; i++) {
       if (CHU[i - 1] === ' ') continue;   // bỏ qua dòng kết thúc bằng dấu cách
       themHang(CHU.slice(0, i), mauLa);
     }
     for (let i = 0; i < 3; i++) themHang('███', () => '#8b5a2b');
- 
+
     // lời nhắn: hiện dần từng chữ sau khi cây đã xong
     const loi = document.createElement('div');
     loi.className = 'loi';
@@ -107,24 +104,24 @@ Cay thong giang sinh
   }
   taoCay();
   cay.onclick = taoCay;   // bấm vào cây để xem lại
- 
+
   // ===== TUYẾT RƠI =====
   const canvas = document.getElementById('tuyet');
   const ctx = canvas.getContext('2d');
- 
+
   function doiKichThuoc() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
   }
   window.addEventListener('resize', doiKichThuoc);
   doiKichThuoc();
- 
+
   const bong = Array.from({ length: 150 }, () => ({
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height,
     r: Math.random() * 2.5 + 0.8
   }));
- 
+
   // ===== MƯA CHỮ =====
   const CO_CHU = 16;
   const mua = Array.from({ length: 24 }, (_, i) => ({
@@ -132,7 +129,7 @@ Cay thong giang sinh
     y: Math.random() * window.innerHeight * 1.5 - window.innerHeight * 0.5,
     v: Math.random() * 1.5 + 1.2                   // tốc độ rơi
   }));
- 
+
   function veMuaChu() {
     // chưa đến lượt: giữ các dòng chữ ở phía trên màn hình
     if (performance.now() < batDauMua) {
@@ -152,7 +149,7 @@ Cay thong giang sinh
       if (m.y > canvas.height) m.y = -chu.length * CO_CHU;
     }
   }
- 
+
   function ve() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     veMuaChu();
@@ -174,4 +171,3 @@ Cay thong giang sinh
 </script>
 </body>
 </html>
- 
